@@ -9,7 +9,10 @@ import {
   UserEntityDTO,
   CreateUserDTO,
   UpdateUserDTO,
-  DeleteUserDTO
+  DeleteUserDTO,
+  UserDetailsDTO,
+  SetTemporaryPasswordDTO,
+  DidSetTemporaryPasswordDTO
 } from '../types/user.dto';
 import { UserAction, SERVICE_NAME } from '../common/constants';
 
@@ -50,12 +53,12 @@ class UserService extends TransportAwareService implements IAppPkg {
     ];
   }
 
-  async getUser(data: GetUserDTO, correlationId?: string): Promise<UserEntityDTO> {
-    return (await this.sendActionViaTransport(UserAction.GetUser, data, correlationId) as UserEntityDTO);
+  async getUser(data: GetUserDTO, correlationId?: string): Promise<UserDetailsDTO> {
+    return (await this.sendActionViaTransport(UserAction.GetUser, data, correlationId) as UserDetailsDTO);
   }
 
-  async getUsers(data: GetAllRestQueryParams, correlationId?: string): Promise<GetAllRestPaginatedResponse<UserEntityDTO>> {
-    return (await this.sendActionViaTransport(UserAction.GetUsers, data, correlationId) as GetAllRestPaginatedResponse<UserEntityDTO>);
+  async getUsers(data: GetAllRestQueryParams, correlationId?: string): Promise<GetAllRestPaginatedResponse<UserDetailsDTO>> {
+    return (await this.sendActionViaTransport(UserAction.GetUsers, data, correlationId) as GetAllRestPaginatedResponse<UserDetailsDTO>);
   }
 
   async createUser(data: CreateUserDTO, correlationId?: string): Promise<UserEntityDTO> {
@@ -68,6 +71,10 @@ class UserService extends TransportAwareService implements IAppPkg {
 
   async deleteUser(data: DeleteUserDTO, correlationId?: string): Promise<void> {
     await this.sendActionViaTransport(UserAction.DeleteUser, data, correlationId);
+  }
+
+  async setTemporaryPassword(data: SetTemporaryPasswordDTO, correlationId?: string): Promise<DidSetTemporaryPasswordDTO> {
+    return (await this.sendActionViaTransport(UserAction.SetTemporaryPassword, data, correlationId) as DidSetTemporaryPasswordDTO);
   }
 
   private async sendActionViaTransport(action: UserAction, data: object, correlationId?: string): Promise<object> {
