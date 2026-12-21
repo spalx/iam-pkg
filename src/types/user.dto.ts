@@ -8,6 +8,14 @@ export interface UserEntityDTO {
   meta: Record<string, unknown>;
 }
 
+// A user as an admin reads them: never put into an access token
+export interface UserDetailsDTO extends UserEntityDTO {
+  has_password: boolean;
+  password_temporary: boolean;
+  // ISO 8601, set only while the password is temporary
+  password_expires_at: string | null;
+}
+
 export interface CreateUserDTO {
   identities: string[];
   password?: string;
@@ -69,3 +77,18 @@ export interface DeleteUserDTO {
 export const DeleteUserDTOSchema = z.object({
   id: z.uuidv4('id must be in uuid4 format'),
 });
+
+export interface SetTemporaryPasswordDTO {
+  id: string;
+}
+
+export const SetTemporaryPasswordDTOSchema = z.object({
+  id: z.uuidv4('id must be in uuid4 format'),
+});
+
+export interface DidSetTemporaryPasswordDTO {
+  // Returned only here: the caller delivers it
+  password: string;
+  // ISO 8601
+  expires_at: string;
+}

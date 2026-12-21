@@ -4,6 +4,9 @@ export enum AuthAction {
   CreateToken = 'iam.auth.createToken',
   RefreshToken = 'iam.auth.refreshToken',
   RevokeToken = 'iam.auth.revokeToken',
+  ChangePassword = 'iam.auth.changePassword',
+  StartExternalSignIn = 'iam.auth.startExternalSignIn',
+  CompleteExternalSignIn = 'iam.auth.completeExternalSignIn',
 }
 
 export enum UserAction {
@@ -12,6 +15,7 @@ export enum UserAction {
   CreateUser = 'iam.user.createUser',
   UpdateUser = 'iam.user.updateUser',
   DeleteUser = 'iam.user.deleteUser',
+  SetTemporaryPassword = 'iam.user.setTemporaryPassword',
 }
 
 export enum RoleAction {

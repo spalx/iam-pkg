@@ -56,10 +56,63 @@ export const CreateMFATokenDTOSchema = z.object({
   fingerprints: z.array(z.string('each fingerprint must be a string').min(1, 'each fingerprint cannot be empty'), 'fingerprints must be an array').optional(),
 });
 
-export interface DidCreateTokenDTO {
+export interface DidIssueTokensDTO {
   access_token: string;
   refresh_token: string;
 }
+
+// The user signed in with a temporary password: no session until they choose their own with this token
+export interface DidRequirePasswordChangeDTO {
+  password_change_required: true;
+  password_change_token: string;
+}
+
+export type DidCreateTokenDTO = DidIssueTokensDTO | DidRequirePasswordChangeDTO;
+
+export function isPasswordChangeRequired(response: DidCreateTokenDTO): response is DidRequirePasswordChangeDTO {
+  return 'password_change_required' in response && response.password_change_required === true;
+}
+
+export interface ChangePasswordDTO {
+  password_change_token: string;
+  new_password: string;
+  fingerprints?: string[];
+}
+
+export const ChangePasswordDTOSchema = z.object({
+  password_change_token: z.string('password_change_token must be a string').min(1, 'password_change_token cannot be empty'),
+  new_password: z.string('new_password must be a string').min(1, 'new_password cannot be empty'),
+  fingerprints: z.array(z.string('each fingerprint must be a string').min(1, 'each fingerprint cannot be empty'), 'fingerprints must be an array').optional(),
+});
+
+export interface StartExternalSignInDTO {
+  provider: string;
+  redirect_uri: string;
+}
+
+export const StartExternalSignInDTOSchema = z.object({
+  provider: z.string('provider must be a string').min(1, 'provider cannot be empty'),
+  redirect_uri: z.string('redirect_uri must be a string').min(1, 'redirect_uri cannot be empty'),
+});
+
+export interface DidStartExternalSignInDTO {
+  authorization_url: string;
+  state: string;
+}
+
+export interface CompleteExternalSignInDTO {
+  provider: string;
+  state: string;
+  code: string;
+  fingerprints?: string[];
+}
+
+export const CompleteExternalSignInDTOSchema = z.object({
+  provider: z.string('provider must be a string').min(1, 'provider cannot be empty'),
+  state: z.string('state must be a string').min(1, 'state cannot be empty'),
+  code: z.string('code must be a string').min(1, 'code cannot be empty'),
+  fingerprints: z.array(z.string('each fingerprint must be a string').min(1, 'each fingerprint cannot be empty'), 'fingerprints must be an array').optional(),
+});
 
 export interface RefreshTokenDTO {
   refresh_token: string;

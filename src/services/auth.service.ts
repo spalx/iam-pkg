@@ -13,7 +13,12 @@ import {
   RefreshTokenDTO,
   DidRefreshTokenDTO,
   RevokeTokenDTO,
-  DidGetJWKSDTO
+  DidGetJWKSDTO,
+  DidIssueTokensDTO,
+  ChangePasswordDTO,
+  StartExternalSignInDTO,
+  DidStartExternalSignInDTO,
+  CompleteExternalSignInDTO
 } from '../types/auth.dto';
 import { AuthAction, SERVICE_NAME } from '../common/constants';
 
@@ -74,6 +79,26 @@ class AuthService extends TransportAwareService implements IAppPkg {
     return (await this.sendActionViaTransport(AuthAction.CreateToken, data, correlationId) as DidCreateTokenDTO);
   }
 
+  async changePassword(data: ChangePasswordDTO, request?: IncomingMessage, correlationId?: string): Promise<DidIssueTokensDTO> {
+    if (request) {
+      data.fingerprints = this.getFingerprintsFromRequest(request);
+    }
+
+    return (await this.sendActionViaTransport(AuthAction.ChangePassword, data, correlationId) as DidIssueTokensDTO);
+  }
+
+  async startExternalSignIn(data: StartExternalSignInDTO, correlationId?: string): Promise<DidStartExternalSignInDTO> {
+    return (await this.sendActionViaTransport(AuthAction.StartExternalSignIn, data, correlationId) as DidStartExternalSignInDTO);
+  }
+
+  async completeExternalSignIn(data: CompleteExternalSignInDTO, request?: IncomingMessage, correlationId?: string): Promise<DidIssueTokensDTO> {
+    if (request) {
+      data.fingerprints = this.getFingerprintsFromRequest(request);
+    }
+
+    return (await this.sendActionViaTransport(AuthAction.CompleteExternalSignIn, data, correlationId) as DidIssueTokensDTO);
+  }
+
   async refreshToken(data: RefreshTokenDTO, request?: IncomingMessage, correlationId?: string): Promise<DidRefreshTokenDTO> {
     if (request) {
       const fingerprints = [
@@ -101,6 +126,13 @@ class AuthService extends TransportAwareService implements IAppPkg {
 
     const response: CorrelatedMessage = await this.sendBreaker.exec(message, this.getActiveTransportOptions());
     return response.data;
+  }
+
+  private getFingerprintsFromRequest(req: IncomingMessage): string[] {
+    return [
+      this.getClientIpFromRequest(req),
+      this.getUserAgentFromRequest(req)
+    ].filter(Boolean);
   }
 
   private getClientIpFromRequest(req: IncomingMessage): string {
